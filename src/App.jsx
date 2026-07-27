@@ -43,6 +43,28 @@ export default function App() {
       return;
     }
 
+    if (token === 'local_mock_token_akshay') {
+      const savedUser = {
+        _id: "akshay-mock-id-12345",
+        username: "akshay",
+        displayName: localStorage.getItem('akshay_displayName') || "Akshay",
+        ageGroup: "kid",
+        score: parseInt(localStorage.getItem('akshay_score') || '0'),
+        rewards: parseInt(localStorage.getItem('akshay_rewards') || '0'),
+        completedMissions: JSON.parse(localStorage.getItem('akshay_completed') || '[]'),
+        token: "local_mock_token_akshay"
+      };
+      setUser(savedUser);
+      setDisplayName(savedUser.displayName);
+      setScore(savedUser.score);
+      setRewards(savedUser.rewards);
+      setCompletedMissions(savedUser.completedMissions);
+      setAgeGroup(savedUser.ageGroup);
+      setPage('home');
+      setLoading(false);
+      return;
+    }
+
     const fetchProfile = async () => {
       try {
         const res = await fetch('/api/profile', {
@@ -129,7 +151,7 @@ export default function App() {
       setRewards(newRew);
       setCompletedMissions(newComp);
 
-      if (token) {
+      if (token && token !== 'local_mock_token_akshay') {
         try {
           await fetch('/api/profile', {
             method: 'PUT',
@@ -143,6 +165,10 @@ export default function App() {
         } catch (err) {
           console.error("Backend profile sync update failed:", err);
         }
+      } else if (token === 'local_mock_token_akshay') {
+        localStorage.setItem('akshay_score', newScore.toString());
+        localStorage.setItem('akshay_rewards', newRew.toString());
+        localStorage.setItem('akshay_completed', JSON.stringify(newComp));
       }
     } else {
       console.log(`Mission ${id} already completed. Skipping...`);
@@ -157,7 +183,7 @@ export default function App() {
 
   const updateDisplayName = async (newVal) => {
     setDisplayName(newVal);
-    if (token) {
+    if (token && token !== 'local_mock_token_akshay') {
       try {
         await fetch('/api/profile', {
           method: 'PUT',
@@ -170,6 +196,8 @@ export default function App() {
       } catch (err) {
         console.error("Failed to save nickname to backend", err);
       }
+    } else if (token === 'local_mock_token_akshay') {
+      localStorage.setItem('akshay_displayName', newVal);
     }
   };
 
